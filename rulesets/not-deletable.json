@@ -1,0 +1,20 @@
+{
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "~DEFAULT_BRANCH",
+        "refs/heads/develop"
+      ]
+    }
+  },
+  "enforcement": "active",
+  "name": "\"main\" & \"develop\" not deletable",
+  "rules": [
+    {
+      "type": "deletion"
+    }
+  ],
+  "target": "branch"
+}

@@ -38,6 +38,29 @@ Optional overrides: `MAX_POSTS` (default `5`), `MARKER_START`, `MARKER_END`, `TI
 
 See [`CLAUDE.md`](./CLAUDE.md) for architecture notes and the migration plan for when `iwf.ch` ships a real feed (at which point this bridge gets replaced by [`gautamkrishnar/blog-post-workflow`](https://github.com/gautamkrishnar/blog-post-workflow)).
 
+## Rulesets
+
+Rulesets for a whole organization need a paid plan, so each public repository has its own. [`rulesets/`](rulesets) holds them once: one JSON file per ruleset, and [`repos.json`](rulesets/repos.json) says which repository gets which.
+
+| File | Branch | Rules | Who can bypass |
+| --- | --- | --- | --- |
+| `not-deletable` | `main`, `develop` | no deletion | nobody |
+| `develop` | `develop` | pull request with one approval by a code owner, no force-push, code scanning, code quality | maintainers, `@iwf-web/CI` |
+| `main` | `main` | pull request without approval, no force-push, code scanning, code quality | nobody |
+| `tests` | `main`, `develop` | the jobs listed as `checks` in `repos.json` must pass | maintainers, `@iwf-web/CI` |
+| `only-main*` | `main`, in a repository without `develop` | like `develop` and `not-deletable` | like `develop` and `not-deletable` |
+
+`main` does not ask for a code owner: nobody can approve their own pull request, so a release would be stuck as soon as it changes a file that `@iwf-web/CI` owns too.
+
+```bash
+rulesets/rulesets.sh diff                  # compare every repository, changes nothing
+rulesets/rulesets.sh apply <repository>    # write the differences
+```
+
+`checks` holds the job names exactly as a pull request shows them. Change them together with the workflow: a name that no longer exists blocks every pull request, and a new job is not required until it is listed. Without `checks`, Dependabot's updates merge before the tests have finished.
+
+It needs the [GitHub CLI](https://cli.github.com/), `jq` and admin access to the repositories. A ruleset that is not in `repos.json` is reported, never deleted.
+
 ## Linting
 
 ```bash

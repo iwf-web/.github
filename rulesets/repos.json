@@ -1,0 +1,45 @@
+{
+  "owner": "iwf-web",
+  "repos": {
+    ".github": { "rulesets": ["only-main", "only-main-not-deletable"] },
+    "craft-cp-element-counter": { "rulesets": ["develop", "main", "not-deletable"] },
+    "craft-delete-it": { "rulesets": ["develop", "main", "not-deletable"] },
+    "docker-verdaccio": { "rulesets": ["develop", "main", "not-deletable"] },
+    "eslint-coding-standard": {
+      "rulesets": ["develop", "main", "not-deletable"],
+      "checks": [
+        "check"
+      ]
+    },
+    "json-request-check-bundle": {
+      "rulesets": ["develop", "main", "not-deletable"],
+      "checks": [
+        "Lint (PHP 8.2)",
+        "Lint (PHP 8.3)",
+        "Lint (PHP 8.4)",
+        "Lint (PHP 8.5)",
+        "Lint (PHP 8.6)"
+      ]
+    },
+    "php-coding-standard": {
+      "rulesets": ["develop", "main", "not-deletable"],
+      "checks": [
+        "Lint (PHP 7.4)",
+        "Lint (PHP 8.0)",
+        "Lint (PHP 8.1)",
+        "Lint (PHP 8.2)",
+        "Lint (PHP 8.3)",
+        "Lint (PHP 8.4)",
+        "Lint (PHP 8.5)",
+        "Lint (PHP 8.6)"
+      ]
+    },
+    "phpstan-rules": { "rulesets": ["develop", "main", "not-deletable"] },
+    "tsconfig": {
+      "rulesets": ["develop", "main", "not-deletable"],
+      "checks": [
+        "check"
+      ]
+    }
+  }
+}

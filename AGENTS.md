@@ -25,6 +25,10 @@ pnpm typecheck        # tsc --noEmit
 
 The blog-update script is TypeScript (`.github/scripts/update-blog-posts.ts`); CI runs it directly with `node` (Node 24+ strips types natively, no compile step). No test suite, no bundler — the repo only ships community-health Markdown/YAML plus one workflow + its Node/TS script.
 
+## Rulesets
+
+`rulesets/` holds the branch rulesets of the organization's public repositories, see "Rulesets" in `README.md`. Change the JSON there, not in a repository's settings; `rulesets.sh diff` is read-only, `apply` is the owner's to run.
+
 ## Blog Post Workflow
 
 `profile/README.md` renders as the org landing page at `github.com/iwf-web`. Its "Latest from Our Blog" section is auto-updated by `.github/workflows/blog-post-workflow.yml` (daily at 00:00 UTC, also `workflow_dispatch`).
