@@ -2,8 +2,25 @@
   "owner": "iwf-web",
   "repos": {
     ".github": { "rulesets": ["only-main", "only-main-not-deletable"] },
-    "craft-cp-element-counter": { "rulesets": ["develop", "main", "not-deletable"] },
-    "craft-delete-it": { "rulesets": ["develop", "main", "not-deletable"] },
+    "craft-cp-element-counter": {
+      "rulesets": ["develop", "main", "not-deletable"],
+      "checks": [
+        "Code style & static analysis",
+        "Lint (PHP 8.5)",
+        "Lint (PHP 8.6)"
+      ]
+    },
+    "craft-delete-it": {
+      "rulesets": ["develop", "main", "not-deletable"],
+      "checks": [
+        "Code style & static analysis",
+        "Lint (PHP 8.2)",
+        "Lint (PHP 8.3)",
+        "Lint (PHP 8.4)",
+        "Lint (PHP 8.5)",
+        "Lint (PHP 8.6)"
+      ]
+    },
     "docker-verdaccio": { "rulesets": ["develop", "main", "not-deletable"] },
     "eslint-coding-standard": {
       "rulesets": ["develop", "main", "not-deletable"],
@@ -34,7 +51,16 @@
         "Lint (PHP 8.6)"
       ]
     },
-    "phpstan-rules": { "rulesets": ["develop", "main", "not-deletable"] },
+    "phpstan-rules": {
+      "rulesets": ["develop", "main", "not-deletable"],
+      "checks": [
+        "Lint (PHP 8.3)",
+        "Test (PHP 8.3)",
+        "Test (PHP 8.4)",
+        "Test (PHP 8.5)",
+        "Coverage (PHP 8.3)"
+      ]
+    },
     "tsconfig": {
       "rulesets": ["develop", "main", "not-deletable"],
       "checks": [
