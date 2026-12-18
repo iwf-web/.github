@@ -1,0 +1,8 @@
+name: Shared scripts
+description: Puts the scripts next to this file on the PATH
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo "$GITHUB_ACTION_PATH" >> "$GITHUB_PATH"

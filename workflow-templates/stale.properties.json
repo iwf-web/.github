@@ -1,0 +1,5 @@
+{
+  "name": "Mark stale issues and pull requests",
+  "description": "Marks and closes what waits for its author",
+  "iconName": "octicon clock"
+}

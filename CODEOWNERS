@@ -1,8 +1,0 @@
-# https://docs.github.com/en/github/creating-cloning-and-archiving-repositories/about-code-owners
-
-# These owners will be the default owners for everything in the repo.
-* @D3strukt0r
-
-# Files Dependabot manages — @iwf-web/ci (the bot user) can also review,
-# so the bot's auto-approval satisfies the code-owner requirement on these paths.
-/.github/workflows/ @D3strukt0r @iwf-web/ci

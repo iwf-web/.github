@@ -1,8 +1,9 @@
 name: Dependabot Validate Config
 
 on:
+  workflow_call:
   push:
-    branches: [main, develop]
+    branches: [main]
     paths:
       - '.github/dependabot.yml'
       - '.github/workflows/dependabot-validate.yml'
@@ -12,24 +13,35 @@ on:
       - '.github/workflows/dependabot-validate.yml'
 
 permissions:
-  pull-requests: write
+  contents: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # Validates .github/dependabot.yml against the official schema; the action
+      # calls core.setFailed() itself on an invalid config, so it gates the job.
       - name: Validate dependabot config
-        uses: marocchino/validate-dependabot@v3
         id: validate
-
-      - name: Comment validation results
-        uses: marocchino/sticky-pull-request-comment@v4
-        # Always run but only if a PR
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: marocchino/validate-dependabot@v3
         with:
-          header: validate-dependabot
-          message: ${{ steps.validate.outputs.markdown }}
+          success_message: '.github/dependabot.yml is valid'
+          failure_message: 'Invalid .github/dependabot.yml — schema errors:'
+
+      # The action only exposes the result as its `markdown` output; surface it in
+      # the job summary (success message, or failure message + error table). Runs on
+      # always() so it reports even after the validate step fails. Passed via env to
+      # keep the multi-line, pipe-laden value from breaking the shell.
+      - name: Report result to job summary
+        if: always()
+        env:
+          RESULT: ${{ steps.validate.outputs.markdown }}
+        run: |
+          {
+            echo "## Dependabot config"
+            echo
+            echo "$RESULT"
+          } >> "$GITHUB_STEP_SUMMARY"

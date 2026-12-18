@@ -21,7 +21,12 @@
         "Lint (PHP 8.6)"
       ]
     },
-    "docker-verdaccio": { "rulesets": ["develop", "main", "not-deletable"] },
+    "docker-verdaccio": {
+      "rulesets": ["develop", "main", "not-deletable"],
+      "checks": [
+        "Build and Push Docker Image"
+      ]
+    },
     "eslint-coding-standard": {
       "rulesets": ["develop", "main", "not-deletable"],
       "checks": [

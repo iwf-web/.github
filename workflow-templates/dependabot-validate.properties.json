@@ -1,0 +1,5 @@
+{
+  "name": "Dependabot Validate Config",
+  "description": "Checks .github/dependabot.yml when it changes",
+  "iconName": "octicon checklist"
+}

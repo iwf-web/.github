@@ -1,47 +1,40 @@
 name: Dependabot Auto-Merge
 
 on:
+  workflow_call:
+    secrets:
+      GH_PAT:
+        required: false
   pull_request:
 
 permissions:
-  pull-requests: write
-  contents: write
+  pull-requests: read
 
 jobs:
   auto-merge:
     name: Auto-Merge Dependabot PRs
     runs-on: ubuntu-latest
 
-    # Checking the actor will prevent your Action run failing on non-Dependabot PRs
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'iwf-web/.github'
+    # Not in a private repository: it has no branch rules and no GH_PAT, so a merge would not wait for the tests.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && !github.event.repository.private && !github.event.repository.fork
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
       - name: Fetch Dependabot metadata 🔍
         uses: dependabot/fetch-metadata@v3
         id: metadata
         with:
           github-token: ${{ github.token }}
 
-      - name: Approve Dependabot PR if not already approved ✅
-        if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
+      - name: Approve and enable auto-merge ✅
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+          || steps.metadata.outputs.update-type == 'version-update:semver-patch'
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          # A member of @iwf-web/ci, so that the approval counts for CODEOWNERS.
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          # A member of the CI team, so that the approval counts for CODEOWNERS and the merge starts other workflows.
+          GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
-          gh pr checkout "$PR_URL" # sets the upstream metadata for `gh pr status`
-          if [ "$(gh pr status --json reviewDecision -q .currentBranch.reviewDecision)" != "APPROVED" ]; then
+          if [ "$(gh pr view "$PR_URL" --json reviewDecision --jq .reviewDecision)" != "APPROVED" ]; then
             gh pr review --approve "$PR_URL"
-          else
-            echo "PR already approved, skipping additional approvals to minimize emails/notification noise."
           fi
-
-      - name: Enable auto-merge for Dependabot PR 🪄
-        if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: gh pr merge --auto --merge "$PR_URL"
+          gh pr merge --auto --merge "$PR_URL"

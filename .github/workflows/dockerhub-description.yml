@@ -1,0 +1,44 @@
+name: Update Docker Hub Description
+
+on:
+  workflow_call:
+    secrets:
+      DOCKERHUB_USER_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  dockerHubDescription:
+    name: Update Docker Hub Description
+    runs-on: ubuntu-latest
+    # https://docs.github.com/actions/reference/workflows-and-actions/workflow-syntax#example-using-secrets
+
+    env:
+      # The organization's token pushes the image, but cannot change the description: see the password below.
+      dockerhub_username: ${{ vars.DOCKERHUB_USER_USERNAME }}
+      dockerhub_token: ${{ secrets.DOCKERHUB_USER_TOKEN }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Prepare
+        id: prep
+        env:
+          IMAGE_NAME: ${{ vars.IMAGE_NAME }}
+        run: echo "repository=${IMAGE_NAME,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Update Docker Hub Description
+        uses: peter-evans/dockerhub-description@v5
+        if: ${{ !env.ACT && env.dockerhub_username != '' && env.dockerhub_token != '' }}
+        with:
+          username: ${{ env.dockerhub_username }}
+          # OAT (Organisation Access Token) doesn't work yet, use PAT (Personal Access Token)
+          password: ${{ env.dockerhub_token }}
+          repository: ${{ steps.prep.outputs.repository }}
+          # Input exceeding 100 characters will be truncated.
+          short-description: ${{ github.event.repository.description }}
+          # readme-filepath: ./README-DOCKERHUB.md
+          enable-url-completion: true

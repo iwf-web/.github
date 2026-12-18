@@ -1,0 +1,5 @@
+{
+  "name": "Update Docker Hub Description",
+  "description": "Copies the README to Docker Hub",
+  "iconName": "octicon container"
+}

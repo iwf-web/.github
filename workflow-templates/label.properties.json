@@ -1,0 +1,5 @@
+{
+  "name": "Labeler",
+  "description": "Labels pull requests by .github/labeler.yml, from forks too",
+  "iconName": "octicon tag"
+}

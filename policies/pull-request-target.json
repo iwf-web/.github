@@ -1,0 +1,37 @@
+{
+  "id": 33571,
+  "name": "Allow pull_request_target for the labeler",
+  "source": "iwf-web",
+  "enforcement": "active",
+  "conditions": {
+    "repository_property": {
+      "exclude": [],
+      "include": [
+        {
+          "name": "visibility",
+          "source": "system",
+          "property_values": [
+            "public"
+          ]
+        }
+      ]
+    },
+    "workflow_path": {
+      "exclude": [],
+      "include": [
+        ".github/workflows/label.yml"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "type": "restrict_action_events",
+      "parameters": {
+        "allowed_events": [
+          "pull_request",
+          "pull_request_target"
+        ]
+      }
+    }
+  ]
+}

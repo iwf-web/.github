@@ -25,9 +25,17 @@ pnpm typecheck        # tsc --noEmit
 
 The blog-update script is TypeScript (`.github/scripts/update-blog-posts.ts`); CI runs it directly with `node` (Node 24+ strips types natively, no compile step). No test suite, no bundler — the repo only ships community-health Markdown/YAML plus one workflow + its Node/TS script.
 
+## Shared workflows
+
+`label.yml`, `stale.yml`, `dependabot-*.yml` and `dockerhub-description.yml` in `.github/workflows/` and the scripts in `actions/scripts/` are called by every repository of the organization, see "Shared workflows" in `README.md`. A change reaches all of them at once: never put a repository's name into them, and never check out or run a pull request's code in `label.yml`, which runs on `pull_request_target`.
+
 ## Rulesets
 
 `rulesets/` holds the branch rulesets of the organization's public repositories, see "Rulesets" in `README.md`. Change the JSON there, not in a repository's settings; `rulesets.sh diff` is read-only, `apply` is the owner's to run.
+
+`policies/` holds the organization's Actions policy and its script in the same way, see "Actions policy" in `README.md`. A workflow that uses `pull_request_target` runs only if its path is in there.
+
+`labels/` holds the labels every repository has and its script in the same way, see "Labels" in `README.md`.
 
 ## Blog Post Workflow
 

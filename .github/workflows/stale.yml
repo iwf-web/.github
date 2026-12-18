@@ -1,8 +1,11 @@
 name: Mark stale issues and pull requests
 
 on:
+  workflow_call:
   schedule:
     - cron: "0 0 * * *"
+  issue_comment:
+    types: [created]
 
 permissions:
   actions: write
@@ -12,6 +15,7 @@ permissions:
 jobs:
   stale:
     name: Mark stale issues and PRs
+    if: github.event_name != 'issue_comment'
     runs-on: ubuntu-latest
 
     steps:
@@ -26,4 +30,27 @@ jobs:
           exempt-issue-labels: "awaiting-approval,work-in-progress"
           stale-pr-label: "no-pr-activity"
           exempt-pr-labels: "awaiting-approval,work-in-progress"
-          only-labels: "awaiting-feedback,awaiting-answers"
+          any-of-labels: "awaiting-feedback,awaiting-answers"
+
+  # Otherwise the label stays after the answer, and the issue closes while it waits for us.
+  answered:
+    name: Remove the waiting labels
+    if: >-
+      github.event_name == 'issue_comment'
+      && github.event.comment.user.id == github.event.issue.user.id
+      && (contains(github.event.issue.labels.*.name, 'awaiting-feedback')
+      || contains(github.event.issue.labels.*.name, 'awaiting-answers'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Remove the labels the issue has
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_URL: ${{ github.event.issue.url }}
+          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+        run: |
+          for label in awaiting-feedback awaiting-answers no-issue-activity no-pr-activity; do
+            if jq --exit-status --arg label "$label" 'index($label) != null' <<< "$LABELS" > /dev/null; then
+              gh api --silent --method DELETE "$ISSUE_URL/labels/$label"
+            fi
+          done
