@@ -11,8 +11,6 @@ The org profile page at [github.com/iwf-web](https://github.com/iwf-web) is rend
 
 [`.github/workflows/blog-post-workflow.yml`](./.github/workflows/blog-post-workflow.yml) runs daily at 00:00 UTC, scrapes the [IWF blog sitemap](https://www.iwf.ch/sitemaps-1-section-blog-1-sitemap.xml), and refreshes the "Latest from Our Blog" section of `profile/README.md` between its `<!-- BLOG-POST-LIST:START -->` / `<!-- BLOG-POST-LIST:END -->` markers. `iwf.ch` exposes no RSS/Atom, so this repo hosts a custom sitemap → `<title>` → Markdown bridge in [`.github/scripts/update-blog-posts.ts`](./.github/scripts/update-blog-posts.ts) (TypeScript, run directly by Node 24's native type-stripping; zero runtime deps).
 
-The workflow also includes a **keepalive** step: if no commit has landed in 50 days, it pushes an empty `chore: keepalive` commit so GitHub does not auto-disable the schedule after 60 days of inactivity.
-
 ### Running it manually
 
 Pick one:
@@ -55,6 +53,8 @@ jobs:
 | `dependabot-validate.yml` | checks `.github/dependabot.yml`, with the result in the job summary |
 | `dependabot-automerge.yml` | approves Dependabot's minor and patch updates and merges them once the tests pass. Not in private repositories, which have no branch rules |
 | `dockerhub-description.yml` | copies the README to Docker Hub |
+
+[`keepalive.yml`](.github/workflows/keepalive.yml) runs only here, once a day: GitHub switches a repository's scheduled workflows off after 60 days without activity, and it switches them back on in every repository of the organization, so no repository needs a keepalive commit of its own. After 50 days without a commit, it also pushes an empty commit here, or it would switch itself off.
 
 [`actions/scripts/`](actions/scripts) puts the shared scripts on the `PATH` of a job: `uses: iwf-web/.github/actions/scripts@main`, then for example `summarize-step.sh "Lint" pnpm run lint`.
 

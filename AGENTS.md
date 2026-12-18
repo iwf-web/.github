@@ -29,6 +29,8 @@ The blog-update script is TypeScript (`.github/scripts/update-blog-posts.ts`); C
 
 `label.yml`, `stale.yml`, `dependabot-*.yml` and `dockerhub-description.yml` in `.github/workflows/` and the scripts in `actions/scripts/` are called by every repository of the organization, see "Shared workflows" in `README.md`. A change reaches all of them at once: never put a repository's name into them, and never check out or run a pull request's code in `label.yml`, which runs on `pull_request_target`.
 
+`keepalive.yml` runs only here: it switches scheduled workflows back on that GitHub switched off for inactivity, in every repository of the organization. After 50 quiet days it also pushes an empty commit here, so it does not switch itself off.
+
 ## Rulesets
 
 `rulesets/` holds the branch rulesets of the organization's public repositories, see "Rulesets" in `README.md`. Change the JSON there, not in a repository's settings; `rulesets.sh diff` is read-only, `apply` is the owner's to run.
@@ -47,7 +49,6 @@ Pipeline (custom bridge, no RSS):
 2. Top `MAX_POSTS` entries picked by `<lastmod>` desc; each post URL is fetched and its `<title>` scraped, trailing ` - IWF` / ` | IWF Web Solutions` suffix stripped.
 3. Markdown list injected between `<!-- BLOG-POST-LIST:START -->` and `<!-- BLOG-POST-LIST:END -->` markers in `profile/README.md`.
 4. Workflow commits as `github-actions[bot]` only if the file changed.
-5. **Keepalive step** — if the repo's last commit is older than `KEEPALIVE_THRESHOLD_DAYS` (50), push an empty `chore: keepalive` commit. Prevents GitHub's 60-day auto-disable of scheduled workflows. Replaces the `enable_keepalive` / `dummy_commit_message` feature from upstream `blog-post-workflow`; the dedicated `gautamkrishnar/keepalive-workflow` action was disabled by GitHub staff, so we inline the logic.
 
 Config lives in the workflow's step-level `env:` block. The workflow currently sets `SITEMAP_URL` and `README_PATH`; `MAX_POSTS` (5), `MARKER_START`, `MARKER_END`, and `TITLE_SUFFIX_RE` fall back to script defaults. `SITEMAP_URL` has **no** fallback — missing env = runtime crash. Zero npm deps, Node 24 built-in `fetch`.
 

@@ -1,0 +1,59 @@
+name: Keepalive
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  enable:
+    name: Re-enable workflows GitHub switched off
+    runs-on: ubuntu-latest
+    steps:
+      # GitHub switches a repository's scheduled workflows off after 60 days without
+      # activity; switching them back on is the documented way, no commit needed.
+      - name: Re-enable workflows disabled for inactivity
+        env:
+          # A member of the CI team, which can write to every repository.
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          for repo in $(gh repo list "$OWNER" --limit 500 --no-archived --source --json name --jq '.[].name'); do
+            for id in $(gh api --paginate "repos/$OWNER/$repo/actions/workflows" \
+              --jq '.workflows[] | select(.state == "disabled_inactivity") | .id'); do
+              gh api --silent -X PUT "repos/$OWNER/$repo/actions/workflows/$id/enable"
+              echo "::notice::Re-enabled $repo workflow $id"
+            done
+          done
+
+  # This workflow is scheduled too: without an occasional commit here, it would switch itself off.
+  self:
+    name: Keep this repository active
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # The bot may push to main past the branch rules.
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Push an empty commit after 50 quiet days
+        run: |
+          set -euo pipefail
+          age_days=$(( ( $(date +%s) - $(git log -1 --format=%ct) ) / 86400 ))
+          if [ "$age_days" -lt 50 ]; then
+            echo "Last commit ${age_days} days ago, nothing to do."
+            exit 0
+          fi
+          git commit --allow-empty -m "chore: keepalive"
+          git push origin HEAD:main
