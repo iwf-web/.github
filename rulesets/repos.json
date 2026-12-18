@@ -24,7 +24,8 @@
     "docker-verdaccio": {
       "rulesets": ["develop", "main", "not-deletable"],
       "checks": [
-        "Build and Push Docker Image"
+        "Build newest major",
+        "Build previous major"
       ]
     },
     "eslint-coding-standard": {
