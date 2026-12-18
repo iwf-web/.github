@@ -34,7 +34,7 @@ node .github/scripts/update-blog-posts.ts
 
 Optional overrides: `MAX_POSTS` (default `5`), `MARKER_START`, `MARKER_END`, `TITLE_SUFFIX_RE`.
 
-See [`CLAUDE.md`](./CLAUDE.md) for architecture notes and the migration plan for when `iwf.ch` ships a real feed (at which point this bridge gets replaced by [`gautamkrishnar/blog-post-workflow`](https://github.com/gautamkrishnar/blog-post-workflow)).
+See [`AGENTS.md`](./AGENTS.md) for architecture notes and the migration plan for when `iwf.ch` ships a real feed (at which point this bridge gets replaced by [`gautamkrishnar/blog-post-workflow`](https://github.com/gautamkrishnar/blog-post-workflow)).
 
 ## Shared workflows
 
