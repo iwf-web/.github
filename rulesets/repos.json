@@ -22,7 +22,7 @@
       ]
     },
     "docker-verdaccio": {
-      "rulesets": ["develop", "main", "not-deletable"],
+      "rulesets": ["only-main", "only-main-not-deletable"],
       "checks": [
         "Build newest major",
         "Build previous major"
