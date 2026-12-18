@@ -56,7 +56,7 @@ jobs:
 
 [`keepalive.yml`](.github/workflows/keepalive.yml) runs only here, once a day: GitHub switches a repository's scheduled workflows off after 60 days without activity, and it switches them back on in every repository of the organization, so no repository needs a keepalive commit of its own. After 50 days without a commit, it also pushes an empty commit here, or it would switch itself off.
 
-[`actions/scripts/`](actions/scripts) puts the shared scripts on the `PATH` of a job: `uses: iwf-web/.github/actions/scripts@main`, then for example `summarize-step.sh "Lint" pnpm run lint`.
+[`actions/scripts/`](actions/scripts) puts the shared scripts on the `PATH` of a job: `uses: iwf-web/.github/actions/scripts@main`, then for example `summarize-step.sh "Lint" pnpm run lint`. `docker-hub-tags.sh <repository>` prints the tags of a Docker Hub repository grouped by the image they point to, as JSON, so a build can pick the upstream versions to follow, or with `--allow-missing` see which versions of its own image are already published (`[]` when the image does not exist yet); `docker-hub-tags.sh --help` lists the options. It reads Docker Hub without a login, which returns at most 1000 tags, so it cannot read repositories with more, such as the official `php` image.
 
 For a new repository, the small files are in [`workflow-templates/`](workflow-templates): GitHub offers them there under Actions > New workflow. They are copied once, so a new trigger, permission or secret has to be added to the template and to every repository.
 
