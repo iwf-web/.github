@@ -17,18 +17,32 @@ jobs:
       # activity; switching them back on is the documented way, no commit needed.
       - name: Re-enable workflows disabled for inactivity
         env:
-          # A member of the CI team, which can write to every repository.
+          # A member of the CI team, which can write to every repository; switching a workflow
+          # on needs the token's Actions permission (read and write).
           GH_TOKEN: ${{ secrets.GH_PAT }}
           OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
+          # One refused repository must not keep the others switched off: try them all, then fail.
+          failed=0
           for repo in $(gh repo list "$OWNER" --limit 500 --no-archived --source --json name --jq '.[].name'); do
-            for id in $(gh api --paginate "repos/$OWNER/$repo/actions/workflows" \
-              --jq '.workflows[] | select(.state == "disabled_inactivity") | .id'); do
-              gh api --silent -X PUT "repos/$OWNER/$repo/actions/workflows/$id/enable"
-              echo "::notice::Re-enabled $repo workflow $id"
-            done
+            if ! workflows=$(gh api --paginate "repos/$OWNER/$repo/actions/workflows" \
+              --jq '.workflows[] | select(.state == "disabled_inactivity") | "\(.id) \(.path)"'); then
+              echo "::error::Could not list the workflows of $repo"
+              failed=1
+              continue
+            fi
+            while read -r id path; do
+              [ -n "$id" ] || continue
+              if gh api --silent -X PUT "repos/$OWNER/$repo/actions/workflows/$id/enable" < /dev/null; then
+                echo "::notice::Re-enabled $repo: $path"
+              else
+                echo "::error::Could not re-enable $repo: $path"
+                failed=1
+              fi
+            done <<< "$workflows"
           done
+          exit "$failed"
 
   # This workflow is scheduled too: without an occasional commit here, it would switch itself off.
   self:
